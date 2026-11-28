@@ -71,15 +71,15 @@ $$
 T=\begin{bmatrix}R&t\\0&1\end{bmatrix},\qquad R\in SO(3),\quad t\in\mathbb{R}^3 .
 $$
 
-Given scan points $p_i$ and their corresponding CAD points $q_i$ (the nearest CAD neighbour of $p_i$ in ICP), the cost is
+Given scan points $`p_i`$ and their corresponding CAD points $`q_i`$ (the nearest CAD neighbour of $`p_i`$ in ICP), the cost is
 
 $$
 J(R,t)=\sum_{i\in I}\left\|Rp_i+t-q_i\right\|^2 ,
 $$
 
-where $I$ is the set of accepted correspondences.
+where $`I`$ is the set of accepted correspondences.
 
-**Kabsch / Procrustes solution.** Remove the centroids $P_c$ and $Q_c$, then form
+**Kabsch / Procrustes solution.** Remove the centroids $`P_c`$ and $`Q_c`$, then form
 
 $$
 H=(P-P_c)^{T}(Q-Q_c),\qquad H=U\Sigma V^{T}.
@@ -91,7 +91,7 @@ $$
 R=V D U^{T},\qquad t=Q_c-RP_c,\qquad D=\mathrm{diag}\big(1,\,1,\,\det(VU^{T})\big).
 $$
 
-The matrix $D$ enforces $\det(R)=+1$, so the result is a proper rotation and never a reflection.
+The matrix $`D`$ enforces $`\det(R)=+1`$, so the result is a proper rotation and never a reflection.
 
 ---
 
@@ -99,12 +99,12 @@ The matrix $D$ enforces $\det(R)=+1$, so the result is a proper rotation and nev
 
 `run_kdtree_icp()` runs one registration for each of four initial angles and keeps the best result. Each run does the following:
 
-1. Initialize $R$ and $t$ from the visible-CAD centre and the scan-centre separation.
+1. Initialize $`R`$ and $`t`$ from the visible-CAD centre and the scan-centre separation.
 2. Find the nearest CAD neighbour of every scan point with `scipy.spatial.cKDTree`.
-3. Keep correspondences with distance $d_i < 15\ \mathrm{mm}$.
+3. Keep correspondences with distance $`d_i < 15\ \mathrm{mm}`$.
 4. Solve the Kabsch alignment for the kept correspondences.
 5. Update the accumulated transform.
-6. Stop when $\left|\mathrm{RMSE}_k-\mathrm{RMSE}_{k-1}\right| < 10^{-6}$ or after 35 iterations.
+6. Stop when $`\left|\mathrm{RMSE}_k-\mathrm{RMSE}_{k-1}\right| < 10^{-6}`$ or after 35 iterations.
 
 The point-to-point residual is
 
@@ -112,13 +112,13 @@ $$
 \mathrm{RMSE}_{\mathrm{ICP}}=\sqrt{\frac{1}{|I|}\sum_{i\in I}d_i^{2}},
 $$
 
-where $d_i$ is the KD-tree neighbour distance.
+where $`d_i`$ is the KD-tree neighbour distance.
 
 ---
 
 ## T-joint SDF
 
-The base and the web are axis-aligned boxes with corners $b_{\min}$ and $b_{\max}$. For a point $p$, define the box centre, half-size and offset (absolute value taken per component):
+The base and the web are axis-aligned boxes with corners $`b_{\min}`$ and $`b_{\max}`$. For a point $`p`$, define the box centre, half-size and offset (absolute value taken per component):
 
 $$
 c=\frac{b_{\min}+b_{\max}}{2},\qquad h=\frac{b_{\max}-b_{\min}}{2},\qquad q=\left|p-c\right|-h .
@@ -130,7 +130,7 @@ $$
 \mathrm{SDBox}(p)=\left\|\max(q,\,0)\right\|+\min\!\big(\max(q_x,q_y,q_z),\,0\big),
 $$
 
-with the component-wise $\max(q,0)$. The T-joint field is the minimum over the two boxes:
+with the component-wise $`\max(q,0)`$. The T-joint field is the minimum over the two boxes:
 
 $$
 \phi(p)=\min\big(\mathrm{SDBox}_{\mathrm{base}}(p),\ \mathrm{SDBox}_{\mathrm{web}}(p)\big).
@@ -138,9 +138,9 @@ $$
 
 Sign convention:
 
-- $\phi(p)<0$: inside the T-joint
-- $\phi(p)=0$: on the surface
-- $\phi(p)>0$: outside the T-joint
+- $`\phi(p)<0`$: inside the T-joint
+- $`\phi(p)=0`$: on the surface
+- $`\phi(p)>0`$: outside the T-joint
 
 > The minimum of two box distances is the exact distance to their union for points outside and its zero level set is exactly the T-joint surface. Inside the solid it only underestimates the depth, which does not matter for registration because only points near the surface are used.
 
@@ -150,7 +150,7 @@ $$
 \hat n(p)=\frac{\nabla\phi(p)}{\left\|\nabla\phi(p)\right\|+\epsilon},
 $$
 
-where $\epsilon$ is a small constant that avoids division by zero.
+where $`\epsilon`$ is a small constant that avoids division by zero.
 
 ---
 
@@ -162,7 +162,7 @@ $$
 p_i^{\mathrm{proj}}=p_i-\phi(p_i)\,\hat n(p_i).
 $$
 
-The pose step is the Kabsch alignment between $p_i$ and $p_i^{\mathrm{proj}}$. Only points with $|\phi(p_i)|$ below the current gate $G_k$ take part, where $k$ is the iteration index:
+The pose step is the Kabsch alignment between $`p_i`$ and $`p_i^{\mathrm{proj}}`$. Only points with $`|\phi(p_i)|`$ below the current gate $`G_k`$ take part, where $`k`$ is the iteration index:
 
 $$
 G_k=\begin{cases}
@@ -171,7 +171,7 @@ G_k=\begin{cases}
 \end{cases}
 $$
 
-The SDF residual over the accepted set $I$ is
+The SDF residual over the accepted set $`I`$ is
 
 $$
 \mathrm{RMSE}_{\mathrm{SDF}}=\sqrt{\frac{1}{|I|}\sum_{i\in I}\phi(p_i)^{2}} .
@@ -201,7 +201,7 @@ The refined pose is accepted only if it improves the 8 mm SDF RMSE. KD-tree ICP 
 
 ### Pose error
 
-For the estimated scan-to-CAD transform $T$, the code inverts it to obtain the CAD-to-scan estimate that is compared with the ground truth:
+For the estimated scan-to-CAD transform $`T`$, the code inverts it to obtain the CAD-to-scan estimate that is compared with the ground truth:
 
 $$
 T_{\mathrm{CAD}\to\mathrm{scan}}=T^{-1}.
@@ -213,7 +213,7 @@ $$
 e_{\mathrm{angle}}=\left|\mathrm{wrap}\big(\mathrm{atan2}(R_{10},R_{00})-\theta_{\mathrm{true}}\big)\right|,
 $$
 
-where $\mathrm{wrap}$ maps an angle into $(-\pi,\pi]$. The translation error is
+where $`\mathrm{wrap}`$ maps an angle into $`(-\pi,\pi]`$. The translation error is
 
 $$
 e_t=\left\|t_{\mathrm{estimated}}-t_{\mathrm{true}}\right\|_2 .
@@ -221,13 +221,13 @@ $$
 
 ### Torch clearance
 
-The sampled torch-line points lie on $y=58$ and $z=8$. The runner reports
+The sampled torch-line points lie on $`y=58`$ and $`z=8`$. The runner reports
 
 $$
 C=\min_i\ \phi\big(p_i^{\mathrm{torch}}\big).
 $$
 
-A positive $C$ means all sampled torch points lie outside the T-joint volume. A negative $C$ means penetration.
+A positive $`C`$ means all sampled torch points lie outside the T-joint volume. A negative $`C`$ means penetration.
 
 ---
 
