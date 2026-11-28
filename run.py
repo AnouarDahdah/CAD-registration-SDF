@@ -26,8 +26,8 @@ def main():
     visible_center = cad_points[cad_points[:, 0] < 175.0].mean(axis=0)
     scan_points, _, _ = simulate_scan(cad_points, args.angle, true_translation, args.noise)
 
-    icp_transform, icp_rmse, icp_aligned, icp_history, icp_ms = run_kdtree_icp(scan_points, cad_points, visible_center)
-    sdf_transform, sdf_rmse, sdf_aligned, _, sdf_history, sdf_ms = run_sdf_registration(scan_points, visible_center)
+    icp_transform, icp_rmse, icp_aligned, icp_history, icp_ms, icp_pose_histories = run_kdtree_icp(scan_points, cad_points, visible_center)
+    sdf_transform, sdf_rmse, sdf_aligned, _, sdf_history, sdf_ms, sdf_pose_histories = run_sdf_registration(scan_points, visible_center)
     hybrid_transform, hybrid_rmse, hybrid_aligned, _, hybrid_history, _, hybrid_ms = run_hybrid_registration(scan_points, icp_transform)
 
     _, icp_angle_error, _, icp_translation_error = pose_metrics(icp_transform, args.angle, true_translation)
@@ -39,7 +39,7 @@ def main():
     hybrid_result = (hybrid_transform, hybrid_rmse, hybrid_aligned, hybrid_history, hybrid_ms, [hybrid_angle_error, hybrid_translation_error, hybrid_rmse])
 
     output_dir = os.path.abspath(args.output)
-    convergence_path = save_convergence_plot(output_dir, icp_result, sdf_result, hybrid_result)
+    convergence_path = save_convergence_plot(output_dir, icp_result, sdf_result, hybrid_result, icp_pose_histories, sdf_pose_histories)
     alignment_path = save_alignment_plot(output_dir, cad_points, scan_points, icp_aligned, sdf_aligned, hybrid_aligned)
 
     torch_points = np.column_stack([

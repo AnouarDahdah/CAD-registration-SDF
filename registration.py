@@ -15,6 +15,7 @@ def run_kdtree_icp(scan_points, cad_points, cad_visible_center, angles=(0.0, 30.
     best_rmse = np.inf
     best_transform = np.eye(4)
     best_history = []
+    pose_histories = {}
 
     for angle_deg in angles:
         angle = np.deg2rad(angle_deg)
@@ -40,6 +41,7 @@ def run_kdtree_icp(scan_points, cad_points, cad_visible_center, angles=(0.0, 30.
             if len(history) > 1 and abs(history[-2] - history[-1]) < 1e-6:
                 break
 
+        pose_histories[angle_deg] = history
         if history and history[-1] < best_rmse:
             best_rmse = history[-1]
             best_transform = current_transform
@@ -47,7 +49,7 @@ def run_kdtree_icp(scan_points, cad_points, cad_visible_center, angles=(0.0, 30.
 
     elapsed_ms = (time.perf_counter() - started) * 1000.0
     aligned = scan_points @ best_transform[:3, :3].T + best_transform[:3, 3]
-    return best_transform, best_rmse, aligned, best_history, elapsed_ms
+    return best_transform, best_rmse, aligned, best_history, elapsed_ms, pose_histories
 
 
 def run_sdf_registration(scan_points, cad_visible_center, angles=(0.0, 30.0, 180.0, 210.0), max_iterations=100):
@@ -56,6 +58,7 @@ def run_sdf_registration(scan_points, cad_visible_center, angles=(0.0, 30.0, 180
     best_rmse = np.inf
     best_transform = np.eye(4)
     best_history = []
+    pose_histories = {}
 
     for angle_deg in angles:
         angle = np.deg2rad(angle_deg)
@@ -89,6 +92,7 @@ def run_sdf_registration(scan_points, cad_visible_center, angles=(0.0, 30.0, 180
             if len(history) > 1 and abs(history[-2] - history[-1]) < 1e-6:
                 break
 
+        pose_histories[angle_deg] = history
         if history and history[-1] < best_rmse:
             best_rmse = history[-1]
             best_transform = current_transform
@@ -97,7 +101,7 @@ def run_sdf_registration(scan_points, cad_visible_center, angles=(0.0, 30.0, 180
     elapsed_ms = (time.perf_counter() - started) * 1000.0
     aligned = scan_points @ best_transform[:3, :3].T + best_transform[:3, 3]
     phi_aligned = tjoint_sdf(aligned)
-    return best_transform, best_rmse, aligned, phi_aligned, best_history, elapsed_ms
+    return best_transform, best_rmse, aligned, phi_aligned, best_history, elapsed_ms, pose_histories
 
 
 def run_hybrid_registration(scan_points, initial_transform, max_iterations=100):
