@@ -210,10 +210,10 @@ $$
 The planar angle error uses the wrapped angle difference:
 
 $$
-e_{\mathrm{angle}}=\left|\operatorname{wrap}\big(\operatorname{atan2}(R_{10},R_{00})-\theta_{\mathrm{true}}\big)\right|,
+e_{\mathrm{angle}}=\left|\mathrm{wrap}\big(\mathrm{atan2}(R_{10},R_{00})-\theta_{\mathrm{true}}\big)\right|,
 $$
 
-where $\operatorname{wrap}$ maps an angle into $(-\pi,\pi]$. The translation error is
+where $\mathrm{wrap}$ maps an angle into $(-\pi,\pi]$. The translation error is
 
 $$
 e_t=\left\|t_{\mathrm{estimated}}-t_{\mathrm{true}}\right\|_2 .
